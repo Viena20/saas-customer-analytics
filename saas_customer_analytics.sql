@@ -5,29 +5,25 @@
 --   A customer-analytics data model for a fictional B2B SaaS company that
 --   sells to small home-service businesses (plumbers, landscapers, cleaners,
 --   painters, HVAC — the kind of small operators who run their whole business off a phone). It answers the
---   questions a Senior BI Engineer is actually asked:
+--   questions subscription businesses ask:
 --     MRR / ARR — how much recurring revenue, and how is it moving?
 --     Logo churn & revenue churn — are we losing customers, or revenue?
 --     Net revenue retention — do existing customers grow or shrink?
 --     Cohort retention — do newer customer cohorts stick better?
 --     LTV : CAC — is the business acquiring customers profitably?
 --
--- WHY I BUILT THIS
---   I kept hitting SaaS BI job posts asking for MRR, churn, NRR, cohort
---   work, and my resume had none of it. Reading about churn is not the
---   same as defining it in SQL and being wrong once. My first NRR formula
---   was wrong, by the way: ending/starting, which quietly includes new
---   customers and is really MRR growth. The version below excludes new
---   logos. I left the correction visible in the guide because hiding it
---   would teach me nothing.
+-- METRIC DEFINITIONS
+--   NRR excludes new-logo MRR: (starting + expansion - contraction -
+--   churned) / starting. Ending MRR over starting MRR is MRR growth,
+--   not retention, and is not used here.
 --
 -- DATA — SYNTHETIC, AND LABELLED AS SUCH
 --   Real companies do not publish customer-level subscription data, so this
 --   dataset is SIMULATED deterministically in SQL (no download needed, same
 --   result on every run). Every assumption is stated in the comments and in
---   SAAS_CUSTOMER_ANALYTICS_GUIDE.md. Never present this as real company
+--   DESIGN_NOTES.md. Never present this as real company
 --   data. What is real: the model, the metric definitions, the SQL, and
---   the validation logic — those are the skills being demonstrated.
+--   the validation logic — those are the deliverables of this project.
 --   Scale: 500 customers, 3 plans, 24 months (Jan 2024 – Dec 2025).
 --   Assumptions: plan prices Starter $49 / Growth $129 / Scale $249 per
 --   month; ~70% of customers are long-lived (13–24 months), ~30% churn
@@ -395,7 +391,7 @@ JOIN cohorts co ON co.cohort_month = a.cohort_month;
 -- PART 9 — METRICS: LTV : CAC (one row — the headline unit-economics number)
 --   LTV uses REALISED lifetime (months actually observed in the fact table,
 --   which is censored: many customers are still active at Dec 2025), so it
---   is a floor, not a forecast. Say so in interviews. Blended CAC averages
+--   is a floor, not a forecast. Blended CAC averages
 --   acquisition cost over ALL customers (organic $0 included); paid CAC
 --   averages only customers with cost > 0. The classic benchmark is
 --   LTV:CAC > 3.
@@ -528,10 +524,5 @@ FROM SAAS_DB.METRICS.MONTHLY_MRR
 ORDER BY month;
 
 -- ----------------------------------------------------------------------------
--- DONE.
--- Send back: CHECK 1 counts, CHECK 4 (must return no rows), CHECK 5 (0),
--- CHECK 6 output, and the MONTHLY_MRR + LTV_CAC tables above.
--- Then see SAAS_CUSTOMER_ANALYTICS_GUIDE.md for the design write-up,
--- interview talking points, and the resume bullet (add it ONLY after the
--- run is verified — never before).
+-- DONE. See README.md for the check definitions and expected results.
 -- ============================================================================
